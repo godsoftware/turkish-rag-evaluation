@@ -31,6 +31,16 @@ See the [nine retrieval runs](results/summary.csv), [per-question results](resul
 
 A marker alone cannot establish whether the passage supports the claim. Answer accuracy and evidence support still need human review. The [review protocol](protocol/review.md) specifies 12 sampled questions across all nine settings. The results apply to this small, single-domain collection.
 
+## Repository layout
+
+| Folder | Contents |
+| --- | --- |
+| [turkish_rag/retrieval](turkish_rag/retrieval) | Data preparation, ranking, token budget analysis and the evidence viewer |
+| [turkish_rag/generation](turkish_rag/generation) | Model setup, local answer generation, checks and the answer viewer |
+| [protocol](protocol) | Input checksums, the Turkish prompt and the review procedure |
+| [results](results) | Retrieval scores, sensitivity tables and the generation summary |
+| [tests](tests) | Unit tests and checks against the experiment files |
+
 ## Reproduce the experiment
 
 The retrieval run uses Windows x64, Python 3.12, uv, curl.exe and CPU PyTorch. Run these commands in PowerShell from the repository root.
@@ -38,10 +48,10 @@ The retrieval run uses Windows x64, Python 3.12, uv, curl.exe and CPU PyTorch. R
 ```powershell
 uv venv --python 3.12
 uv pip install --index https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match --index-url https://pypi.org/simple -r requirements.txt
-.\.venv\Scripts\python.exe run.py
+.\.venv\Scripts\python.exe -m turkish_rag
 ```
 
-The pipeline downloads the dataset and encoder, verifies [SHA-256 checksums](inputs.sha256.json), builds passages, evaluates retrieval, runs tests and creates an offline browser at `results/incele.html`. Repeating the run updates the result tables in place.
+The pipeline downloads the dataset and encoder, verifies [SHA-256 checksums](protocol/inputs.sha256.json), builds passages, evaluates retrieval, runs tests and creates an offline browser at `results/incele.html`. Repeating the run updates the result tables in place.
 
 For a quick check of the published tables and scoring functions, run `.\.venv\Scripts\python.exe -m unittest -v` after installing dependencies. Tests that need local passages or answer records are skipped until those files exist.
 

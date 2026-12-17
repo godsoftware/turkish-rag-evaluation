@@ -1,5 +1,5 @@
 """Offline, opt-in view of the answer alongside its five ranked passages."""
-from generate import ROOT,OUT,RESULTS,key,load_lines,sha
+from .generate import ROOT,OUT,RESULTS,key,load_lines,sha
 import json
 
 

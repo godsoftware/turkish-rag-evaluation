@@ -1,5 +1,6 @@
 """Build an offline explorable evidence appendix with no external dependencies."""
-from prepare import audit, load, SIZES, OUT, ROOT
+from pathlib import Path
+from .prepare import audit, load, SIZES, OUT
 import csv
 import json
 
@@ -19,7 +20,7 @@ def build():
                 docs={d["_id"]:[d["title"],d["url"]] for d in docs},
                 chunks={c["id"]:[c["doc"],c["text"]] for s in SIZES
                         for c in load(OUT / f"chunks_{s}.jsonl") if c["id"] in ids})
-    template = (ROOT / "viewer.html").read_text(encoding="utf8")
+    template = Path(__file__).with_name("viewer.html").read_text(encoding="utf8")
     payload = json.dumps(data, ensure_ascii=False).replace("<", r"\u003c")
     (OUT / "incele.html").write_text(template.replace("/*DATA*/null", payload),encoding="utf8")
 

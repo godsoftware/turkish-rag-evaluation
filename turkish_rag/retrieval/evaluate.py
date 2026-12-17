@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from rank_bm25 import BM25Okapi
 from scipy.stats import rankdata
-from prepare import SIZES, OUT, CACHE, audit, words, dump, load, digest
+from .prepare import SIZES, OUT, CACHE, audit, words, dump, load, digest
 
 K = 5
 RRF_K = 60

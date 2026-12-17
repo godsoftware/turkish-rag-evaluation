@@ -2,9 +2,9 @@
 import hashlib
 import json
 import subprocess
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+from .. import ROOT
+
 DATA = "d166363bd8d906154b56fbb7009787f2a8591fbe"
 MODEL = "614241f622f53c4eeff9890bdc4f31cfecc418b3"
 FILES = {
@@ -23,7 +23,7 @@ def digest(path):
 
 
 def fetch():
-    lock = ROOT / "inputs.sha256.json"
+    lock = ROOT / "protocol" / "inputs.sha256.json"
     expected = json.loads(lock.read_text()) if lock.exists() else {}
     hashes = {}
     for folder, (repo, rev, names) in FILES.items():

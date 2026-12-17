@@ -12,7 +12,7 @@ import socket
 import subprocess
 import time
 import urllib.request
-from generator_setup import BASE, BIN, BUILD, GGUF, REV, ROOT, SERVER, ASSETS, sha
+from .setup import BASE, BIN, BUILD, GGUF, REV, ROOT, SERVER, ASSETS, sha
 
 RESULTS = ROOT / "results"
 OUT = RESULTS / "generation"

@@ -4,8 +4,8 @@ import faiss
 import numpy as np
 import pandas as pd
 from rank_bm25 import BM25Okapi
-from prepare import SIZES, CACHE, OUT, audit, words, load, digest
-from evaluate import dense_scores, fuse, paired_intervals, METHODS
+from .prepare import SIZES, CACHE, OUT, audit, words, load, digest
+from .evaluate import dense_scores, fuse, paired_intervals, METHODS
 
 CAPS = (512, 1024, 2560)
 DEPTHS = (1, 3, 5, 10, 20)

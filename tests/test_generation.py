@@ -2,12 +2,12 @@ import unittest
 from unittest.mock import patch
 import json
 import collections
-from generate import *
-from generation_audit import check
+from turkish_rag.generation.generate import *
+from turkish_rag.generation.audit import check
 
 
 class GenerationChecks(unittest.TestCase):
-    @unittest.skipUnless(TOP.exists(), "Run python run.py to generate retrieval files")
+    @unittest.skipUnless(TOP.exists(), "Run python -m turkish_rag to generate retrieval files")
     def test_every_input_against_passages(self):
         chunks={c["id"]:c["text"] for n in (128,256,512)
                 for c in load_lines(RESULTS / f"chunks_{n}.jsonl")}
@@ -38,7 +38,7 @@ class GenerationChecks(unittest.TestCase):
             dict(truncated=False,tokens_evaluated=2,stop_type="eos",content="  ")
         ]
         for r in invalid:
-            with patch("generate.request",return_value=r),self.assertRaises(ValueError):
+            with patch("turkish_rag.generation.generate.request",return_value=r),self.assertRaises(ValueError):
                 infer("",[1,2])
 
     def test_templates_frozen(self):

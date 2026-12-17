@@ -6,7 +6,8 @@ import zipfile
 import shutil
 import json
 
-ROOT = Path(__file__).resolve().parent
+from .. import ROOT
+
 BASE = ROOT / "runtime"
 BIN = BASE / "bin"
 SERVER = BIN / "llama-server.exe"

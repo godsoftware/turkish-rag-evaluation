@@ -1,10 +1,10 @@
-"""Run with python -m unittest -v after prepare.py and evaluate.py."""
+"""Run with python -m unittest -v after python -m turkish_rag."""
 import unittest
 import json
 import numpy as np
 import pandas as pd
-from prepare import clean, words, load, audit, OUT, SIZES, CACHE
-from evaluate import dense_scores, fuse, score, METHODS
+from turkish_rag.retrieval.prepare import clean, words, load, audit, OUT, SIZES, CACHE
+from turkish_rag.retrieval.evaluate import dense_scores, fuse, score, METHODS
 
 
 class UnitChecks(unittest.TestCase):
@@ -35,7 +35,7 @@ class UnitChecks(unittest.TestCase):
 
 
 @unittest.skipUnless((OUT / "top5.jsonl").exists() or (CACHE / "questions.npy").exists(),
-                     "Run python run.py to generate retrieval files")
+                     "Run python -m turkish_rag to generate retrieval files")
 class SnapshotChecks(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

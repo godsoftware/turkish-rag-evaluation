@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 import pandas as pd
-from sensitivity import prefix, DEST, OUT
+from turkish_rag.retrieval.sensitivity import prefix, DEST, OUT
 
 
 class SensitivityTests(unittest.TestCase):

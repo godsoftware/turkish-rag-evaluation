@@ -5,7 +5,7 @@ import json
 import statistics
 import re
 from datetime import datetime
-from generate import inputs, OUT, key, save, dump, OPTIONS, sha, PROMPT, TOP, hash_text, FORMAT, ASSETS, GGUF
+from .generate import inputs, OUT, key, save, dump, OPTIONS, sha, PROMPT, TOP, hash_text, FORMAT, ASSETS, GGUF
 
 
 def validate(row,r,meta):
