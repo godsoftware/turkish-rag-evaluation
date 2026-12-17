@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Türkçe RAG | Kanıt incelemesi</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1060px;padding:28px 4%;font:17px/1.55 "Segoe UI",sans-serif;color:#192c42;background:#f6f8fa}
+h1,h2,p{margin:0 0 .6em}h1{font: bold 34px Georgia}h2{font-size:21px}small,footer{font-size:14px;color:#526479}label{font-size:14px;font-weight:600}
+select,button{padding:9px;border:1px solid #aab8c7;font:inherit;background:white;border-radius:5px;color:inherit;cursor:pointer}
+select{width:100%;margin-top:4px}.grid{display:grid;grid-template-columns:1fr 2fr 2fr;gap:12px;margin:20px 0}
+section{padding:22px;background:white;border:1px solid #d9e1ea;margin:18px 0;border-radius:9px}
+button:hover,button:focus{outline:2px solid #198483}button[aria-pressed=true]{background:#19384e;color:white}
+#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}button{font-size:14px}
+.hit{color:#086663;background:#e7f6f0}.miss{color:#884115;background:#fcf1e9}
+details{padding:14px 0;border-top:1px solid #d8dee4}summary{cursor:pointer;font-weight:600}details p{margin:12px 0}mark{background:#fce188}a{color:#065e78}
+#status{margin:20px 0 12px;font-weight:bold}footer{padding:12px 0}#ref{font-family:Georgia;font-size:18px}#num{float:right}
+@media(max-width:620px){.grid{display:block}label{display:block;margin-bottom:9px}button{padding:5px;font-size:13px}section{padding:12px}h1{font-size:28px}}
+</style>
+<small>TÜRKÇE RAG &nbsp; / &nbsp; TEXT MINING &nbsp; / &nbsp; 17 ARALIK 2026</small>
+<h1>Türkçe RAG deneylerinde kanıt arama</h1>
+<p>Bir soru seçin ve dokuz ayarın getirdiği parçaları karşılaştırın. Sıra, referans metnin tamamını içeren ilk parçanın tüm sonuçlar içindeki yeridir.</p>
+<div class="grid">
+<label>Parça sınırı<select id="size"><option>128</option><option>256</option><option selected>512</option></select></label>
+<label>Yöntem<select id="method"><option>BM25</option><option selected>E5</option><option>RRF</option></select></label>
+<label>Sonuç<select id="filter"><option value="">Tüm sorular</option><option value="hit">İlk beşte kanıt var</option><option value="wrong_passage">Doğru makale, kanıt eksik</option><option value="wrong_article">Makale bulunamadı</option><option value="boundary">Kanıt bölündü</option></select></label>
+</div>
+<label>Soru <span id="num"></span><select id="question"></select></label>
+<section id="panel">
+<h2 id="title"></h2><small id="source"></small><p id="ref"></p>
+<div id="choices"></div><p id="status" aria-live="polite"></p><div id="passages"></div>
+</section>
+<footer>Bu ekran yalnızca erişim sonuçlarını gösterir. Üretilmiş yanıt veya tıbbi öneri içermez. Sorular ve normalleştirilmiş metin parçaları <a href="https://huggingface.co/datasets/RizgarOzan/turkish-rag-eval">Rızgar Ozan, Turkish RAG Eval</a> ve Türkçe Vikipedi kaynaklıdır. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></footer>
+<script>
+const data=/*DATA*/null;
+const el=id=>document.getElementById(id);
+const labels={hit:"İlk beşte referans kanıtı var",boundary:"Hiçbir parça referans metnin tamamını kapsamıyor",wrong_passage:"Doğru makale ilk beşte, referans kanıtı eksik",wrong_article:"Doğru makale ilk beşte yok"};
+function list(preferred){
+ const q=el("question"),keep=preferred||q.value;
+ const runs=data.runs.filter(x=>x.size==el("size").value && x.method==el("method").value && (!el("filter").value||x.status==el("filter").value));
+ q.replaceChildren(...runs.map(x=>new Option(x.qid+" · "+x.question,x.qid)));
+ el("num").textContent=runs.length+" / 58";
+ if(runs.some(x=>x.qid==keep))q.value=keep;
+ q.disabled=!runs.length;el("panel").hidden=!runs.length;
+ if(runs.length)show();
+}
+function show(){
+ const q=data.questions.find(x=>x._id==el("question").value);
+ el("title").textContent=q.text;el("source").textContent="Referans metin · "+data.docs[q.doc][0];el("ref").textContent=q.answer_span;
+ const items=data.runs.filter(x=>x.qid==q._id);
+ const run=items.find(x=>x.size==el("size").value&&x.method==el("method").value);
+ el("choices").replaceChildren(...items.map(x=>{
+   const b=document.createElement("button");b.className=x.status=="hit"?"hit":"miss";
+   b.setAttribute("aria-pressed",String(x===run));
+   b.textContent=x.method+" · "+x.size+" | "+(x.rank?x.rank+". sıra":"bölündü");
+   b.onclick=()=>{el("size").value=x.size;el("method").value=x.method;el("filter").value="";list(q._id)};return b;
+ }));
+ el("status").textContent=run.method+" · "+run.size+" — "+labels[run.status];
+ el("passages").replaceChildren(...run.chunks.map((id,i)=>{
+  const [doc,text]=data.chunks[id], [title,url]=data.docs[doc];
+  const d=document.createElement("details"),s=document.createElement("summary"),p=document.createElement("p"),a=document.createElement("a");
+  const pos=doc==q.doc?text.indexOf(q.answer_span):-1;
+  s.textContent=(i+1)+". "+title+(pos>=0?" · Tam eşleşme":doc==q.doc?" · Referans makale":"");
+  if(pos>=0){const m=document.createElement("mark");m.textContent=q.answer_span;p.append(text.slice(0,pos),m,text.slice(pos+q.answer_span.length))}else p.textContent=text;
+  d.open=pos>=0||(i==0&&run.status!="hit");
+  a.textContent="Vikipedi kaynağı · "+id;if(url.startsWith("https://"))a.href=url;a.target="_blank";a.rel="noopener";
+  d.append(s,p,a);return d;
+ }));
+}
+for(const id of ["size","method","filter"])el(id).onchange=()=>list();
+el("question").onchange=show;list();
+</script></html>

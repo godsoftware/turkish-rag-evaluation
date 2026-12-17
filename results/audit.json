@@ -1,0 +1,33 @@
+{
+  "questions": 58,
+  "documents": 54,
+  "target_docs": 27,
+  "raw_chars": 1090037,
+  "normalized_matches": 58,
+  "recovered": [
+    "q031"
+  ],
+  "dataset": "d166363bd8d906154b56fbb7009787f2a8591fbe",
+  "encoder": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "overlap_target": 32,
+  "sizes": {
+    "128": {
+      "chunks": 2935,
+      "mean_tokens": 126.25,
+      "max_tokens": 128,
+      "sha256": "01a808a79e1d9ddcb73592b6ae02e7fb7672a125095b31fb9746165b6333908f"
+    },
+    "256": {
+      "chunks": 1240,
+      "mean_tokens": 250.82,
+      "max_tokens": 256,
+      "sha256": "0d52adf5702778e448ec84bcbd1fe152f7ab7b27fe35114b52a38a5550430f59"
+    },
+    "512": {
+      "chunks": 587,
+      "mean_tokens": 490.69,
+      "max_tokens": 512,
+      "sha256": "2a54f58746a54cf7a1bae01bb1fb8516859441f921d3ba38d9096f749daa6016"
+    }
+  }
+}
